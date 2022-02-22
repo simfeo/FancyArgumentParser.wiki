@@ -16,7 +16,7 @@ After that you can finally use library.
 
 # Step 2 : checking library is visible for your project
 
-First of all add library to your cpp source file. It should look somthing like
+First of all add library to your cpp source file. It should look something like
 
 `#include "ArgParse/argparse.h"` or `#include <argparse.h>` depending to where you put file and where build system searches includes.
 
