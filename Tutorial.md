@@ -24,4 +24,65 @@ If build succeed after that then you can go to next step. If not then you should
 
 # Step 3: using the library
 
+First of all you should create instance of argument parser object:
+```C++
+auto parser = argparse::ArgumentParser("Program name").SetDescription("Description of program");
+```
+After that you can add some arguments though `AddArgument` and `argparse::CreateNamedArgument()` or `argparse::CreatePositionalArgument`. For example:
+```C++
+// required argument of type int with name "numbers" and 1 or more arguments count
+parser.AddArgument(argparse::CreateNamedArgument().SetLongName("numbers").SetAnyNumberOfArgumentsButAtleastOne().SetType(argparse::ArgTypeCast::e_int));
+// non required argument of type int with name "some_boring_long_name" and 1 or more arguments count and custom help
+parser.AddArgument(argparse::CreateNamedArgument()
+    .SetLongName("some_boring_long_name")
+    .SetAnyNumberOfArgumentsButAtleastOne()
+    .SetType(argparse::ArgTypeCast::e_int)
+    .SetHelp("some_boring_long_name description with some important information for user.")
+    .SetRequired(false));
+```
+When you've putted all desired arguments, you can pass command line arguments to parser. As result you'll get instance of **argparse::ArgumentsObject**. The instance can indicate error's if parsing failed. Or you can access to parsed arguments if parsing was successful.
 
+```C++
+// pass argc and argv to parser
+auto obj = parser.ParseArgs(argc, argv);
+// check is prsing was successful
+if (obj.IsArgValid())
+{
+    // retrieving argument with name "numbers" 
+    auto arg = obj.GetArg("numbers");
+    // checking is argument exist is redundant here, cause argument is required
+    if (arg.GetArgumentExists())
+    {
+        // iterating though input
+        for (auto& el : arg.GetAsVecInt())
+        {
+            std::cout << el << std::endl;
+        }
+    }
+}
+else
+{
+    // 80 is length of you terminal
+    std::string help = parser.GetHelp(80);
+    std::cout << help << std::endl;
+}
+```
+This example will print following help in console in case if parsing was failed:
+```
+Program name -n,--numbers [n ...] [-s,--some_boring_long_name [s ...] ] -h,--help
+Description of program
+
+optional arguments:
+
+-n,--numbers            Type: INT. Args count: at least one.
+-s,--some_boring_long_name
+                        some_boring_long_name description with some important information
+                        for user. Type: INT. Args count: at least one.
+-h,--help               Show help!
+```
+
+# Notes:
+
+**argparse::ArgumentParser::AddArgument** function can throw error which indicates wrong formed argument. You don't need to use try/catch block here. Just run the program and edit mistakes using exceptions string tips.
+
+For more details please use Classes overview, examples and Doxygen documentation
