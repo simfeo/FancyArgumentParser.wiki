@@ -8,7 +8,7 @@ Features of this library:
 * simple to add to your project
 * pretty auto-generated help
 * simple to use
-* can be used in any type of projects both commercial and open source without any restrictions.
+* can be used in any type of projects both commercial and open source without any restrictions
 
 This library supports c++11 and later.
 
