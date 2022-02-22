@@ -85,4 +85,4 @@ optional arguments:
 
 **argparse::ArgumentParser::AddArgument** function can throw error which indicates wrong formed argument. You don't need to use try/catch block here. Just run the program and edit mistakes using exceptions string tips.
 
-For more details please use Classes overview, <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Examples">examples</a> and <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Documentation.zip">Doxygen documentation</a>
+For more details please use <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Classes-description">Classes overview</a>, <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Examples">examples</a> and <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Documentation.zip">Doxygen documentation</a>
