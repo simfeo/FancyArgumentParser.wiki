@@ -6,7 +6,10 @@
 int main(int argc, char** argv)
 {
     auto parser = argparse::ArgumentParser("Program name").SetDescription("Description of program");
-    parser.AddArgument(argparse::CreateNamedArgument().SetLongName("numbers").SetAnyNumberOfArgumentsButAtleastOne().SetType(argparse::ArgTypeCast::e_int));
+    parser.AddArgument(argparse::CreateNamedArgument()
+        .SetLongName("numbers")
+        .SetAnyNumberOfArgumentsButAtleastOne()
+        .SetType(argparse::ArgTypeCast::e_int));
     parser.AddArgument(argparse::CreateNamedArgument()
         .SetLongName("some_boring_long_name")
         .SetAnyNumberOfArgumentsButAtleastOne()
