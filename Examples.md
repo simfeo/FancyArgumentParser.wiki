@@ -58,7 +58,7 @@ optional arguments:
 
 **Note** actually terminal cannot get infinite numbers of arguments. In most cases maximum length of all input that terminal can pass is limited with 8 kb.
 
-## Same thing but in different approach
+## Same thing but shorter way
 ```C++
 #include <iostream>
 #include "ArgParse/argparse.h"
@@ -97,3 +97,38 @@ int main(int argc, char** argv)
 
 ```
 
+
+## Making 1 required argument, with 1 required value
+### generic -h, --help is suppressed
+### example compiles for c++17 and uses std::any approach
+
+```C++
+#include <iostream>
+#include "ArgParse/argparse.h"
+
+int main(int argc, char** argv)
+{
+    auto parser = argparse::ArgumentParser("main").SetDescription("ArgParse example");
+
+    parser.AddArgument(argparse::CreateNamedArgument("b", "b_key", 1,  argparse::ArgTypeCast::e_int, true, 
+        R"=(some "b_key" description with some important information for user)="));
+
+    parser.SetAddHelp(false);
+
+    auto obj = parser.ParseArgs(argc, argv);
+    if (obj.IsArgValid())
+    {
+        auto arg = obj.GetArg("b_key");
+        std::cout << arg.Get().type().name() << ": " << std::any_cast<int>(arg.Get()) << std::endl;
+    }
+    else
+    {
+        std::string help = parser.GetHelp(80);
+        std::cout << obj.GetErrorString() << std::endl;
+        std::cout << help << std::endl;
+    }
+
+    return 0;
+}
+```
+You can change 1 to 0 from this example. It will be flag, and you cannot access to it's content.
