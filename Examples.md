@@ -144,7 +144,8 @@ int main(int argc, char** argv)
 {
     auto parser = argparse::ArgumentParser("main").SetDescription("ArgParse example");
 
-    parser.AddArgument(argparse::CreatePositionalArgument("int1").SetType(argparse::ArgTypeCast::e_int).SetRequired(false));
+    parser.AddArgument(argparse::CreatePositionalArgument("int1")
+          .SetType(argparse::ArgTypeCast::e_int).SetRequired(false));
 
     auto obj = parser.ParseArgs(argc, argv);
     if (obj.IsArgValid())
@@ -164,4 +165,78 @@ int main(int argc, char** argv)
 
     return 0;
 }
+```
+## Simple polish notation calc
+```c++
+#include <iostream>
+#include "ArgParse/argparse.h"
+
+int main(int argc, char** argv)
+{
+    auto parser = argparse::ArgumentParser("main").SetDescription("ArgParse example");
+
+    parser.AddArgument(argparse::CreatePositionalArgument("nums").SetType(argparse::ArgTypeCast::e_double).SetNumberOfArguments(2));
+    parser.AddArgument(argparse::CreateNamedArgument("o", "operation").SetRequired(true).SetChoices({"+","-","*","/"}));
+    parser.SetEpilogue("This is example of epilogue. Will be placed in the end of help");
+
+    auto obj = parser.ParseArgs(argc, argv);
+    if (obj.IsArgValid())
+    {
+        auto arg = obj.GetArg("nums");
+        auto op = obj.GetArg("operation");
+
+        const std::vector<double>& nums = arg.GetAsVecDouble();
+        const std::string& operation = op.GetAsString();
+        std::cout << nums[0] << operation << nums[1] << "=";
+        if (operation == "+")
+        {
+            std::cout << nums[0] + nums[1] << std::endl;
+        }
+        else if (operation == "-")
+        {
+            std::cout << nums[0] - nums[1] << std::endl;
+
+        }
+        else if (operation == "*")
+        {
+            std::cout << nums[0] * nums[1] << std::endl;
+        }
+        else //if(operation == "/")
+        {
+            std::cout << nums[0] / nums[1] << std::endl;
+
+        }
+    }
+    else
+    {
+        std::string help = parser.GetHelp(80);
+        std::cout << obj.GetErrorString() << std::endl;
+        std::cout << help << std::endl;
+    }
+
+    return 0;
+}
+```
+
+```
+usage examples
+>>> calc.exe 12121 222 -o +
+12121+222=12343
+
+>>> calc.exe 12121 222 -o %
+Value '%' is out of choices for "operation"
+main nums [nums nums] -o,--operation [{+, -, *, /}] [-h,--help]
+ArgParse example
+
+positional arguments:
+
+nums                    Type: DOUBLE. Args count: 2
+
+
+named arguments:
+
+-o,--operation          Type: STRING. Choices:+, -, *, /. Args count: 1
+-h,--help               Show help!
+
+This is example of epilogue. Will be placed in the end of help
 ```
