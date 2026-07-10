@@ -677,3 +677,61 @@ int main(int argc, char** argv)
 even squares: 4 16 36
 ```
 
+## C++20: keyword arguments (designated initializers)
+
+`CreateNamedArgument` and `CreatePositionalArgument` also accept an aggregate
+spec (`NamedArgSpec` / `PositionalArgSpec`). With C++20 **designated
+initializers** this reads like Python's `add_argument(type=..., required=...)`
+— you name each field and skip the ones you don't need, instead of remembering
+positional argument order.
+
+```C++
+// Build with C++20:  c++ -std=c++20 -I<path> greet.cpp
+#include <iostream>
+#include "ArgParse/argparse.h"
+
+int main(int argc, char** argv)
+{
+    auto parser = argparse::ArgumentParser("greet").SetDescription("Keyword-style arguments (C++20)");
+
+    parser.AddArgument(argparse::CreateNamedArgument({
+        .shortName = "n",
+        .longName  = "name",
+        .nargs     = 1,
+        .type      = argparse::ArgTypeCast::e_String,
+        .required  = true,
+        .help      = "Who to greet"}));
+
+    parser.AddArgument(argparse::CreateNamedArgument({
+        .longName  = "count",
+        .type      = argparse::ArgTypeCast::e_int,
+        .required  = false,
+        .help      = "How many times"}));
+
+    auto obj = parser.ParseArgs(argc, argv);
+    if (!obj.IsArgValid())
+    {
+        std::cout << obj.GetErrorString() << "\n" << parser.GetHelp(80) << std::endl;
+        return 1;
+    }
+
+    auto name = obj.GetArg("name");
+    auto countArg = obj.GetArg("count");
+    int count = countArg.GetArgumentExists() ? countArg.GetAsInt() : 1;
+    for (int i = 0; i < count; ++i)
+        std::cout << "Hello, " << name.GetAsString() << "!\n";
+    return 0;
+}
+```
+
+```
+>>> greet --name World --count 2
+Hello, World!
+Hello, World!
+```
+
+> **Note:** the field order in the designated initializer must follow the
+> struct's declaration order (`shortName, longName, nargs, type, required, help`
+> for `NamedArgSpec`). Fields you omit take their defaults. The same structs also
+> work with ordinary aggregate initialization in C++11/14/17.
+
