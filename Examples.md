@@ -98,6 +98,22 @@ int main(int argc, char** argv)
 ```
 
 
+**C++20 keyword style** — the same two arguments written with designated
+initializers (requires C++20; the rest of the program is unchanged):
+
+```C++
+parser.AddArgument(argparse::CreateNamedArgument({
+    .longName = "numbers",
+    .nargs    = argparse::kFromOneToInfiniteArgCount,
+    .type     = argparse::ArgTypeCast::e_int}));
+parser.AddArgument(argparse::CreateNamedArgument({
+    .longName = "some_boring_long_name",
+    .nargs    = argparse::kFromOneToInfiniteArgCount,
+    .type     = argparse::ArgTypeCast::e_int,
+    .required = false,
+    .help     = "some_boring_long_name description with some important information for user."}));
+```
+
 ## Making 1 required argument, with 1 required value
 generic -h, --help is suppressed
 example compiles for c++17 and uses std::any approach
@@ -133,6 +149,18 @@ int main(int argc, char** argv)
 ```
 You can change 1 to 0 from this example. It will be flag, and you cannot access to it's content.
 
+**C++20 keyword style** (same behaviour):
+
+```C++
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "b",
+    .longName  = "b_key",
+    .nargs     = 1,
+    .type      = argparse::ArgTypeCast::e_int,
+    .required  = true,
+    .help      = R"=(some "b_key" description with some important information for user)="}));
+```
+
 ## Adding positional argument
 Positional argument should be inputted as raw argument without any key. This is only difference between keyed and positional arguments.
 
@@ -166,6 +194,15 @@ int main(int argc, char** argv)
     return 0;
 }
 ```
+**C++20 keyword style** (same behaviour):
+
+```C++
+parser.AddArgument(argparse::CreatePositionalArgument({
+    .name     = "int1",
+    .type     = argparse::ArgTypeCast::e_int,
+    .required = false}));
+```
+
 ## Simple polish notation calc
 ```c++
 #include <iostream>
@@ -241,6 +278,22 @@ named arguments:
 This is example of epilogue. Will be placed in the end of help
 ```
 
+**C++20 keyword style** (same behaviour). `SetChoices` is not part of the spec
+struct, so chain it afterwards; use an explicit `std::vector<std::string>` to
+disambiguate the overload when calling it on the freshly-built argument:
+
+```C++
+parser.AddArgument(argparse::CreatePositionalArgument({
+    .name  = "nums",
+    .nargs = 2,
+    .type  = argparse::ArgTypeCast::e_double}));
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "o",
+    .longName  = "operation",
+    .required  = true})
+    .SetChoices(std::vector<std::string>{"+", "-", "*", "/"}));
+```
+
 ## Flags and default values
 
 A **flag** holds no value — it is either present or not — created with `SetArgumentIsFlag()`.
@@ -290,6 +343,20 @@ verbose = false
 jobs    = 1
 ```
 
+**C++20 keyword style** (same behaviour). A flag is just `nargs = 0`; `SetDefault`
+is chained since it is not a spec field:
+
+```C++
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "v", .longName = "verbose",
+    .nargs = 0, .required = false, .help = "Enable verbose output"}));
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "j", .longName = "jobs",
+    .type = argparse::ArgTypeCast::e_int, .required = false,
+    .help = "Number of parallel jobs (default: 1)"})
+    .SetDefault(1));
+```
+
 ## Mixing positional and named arguments
 
 Positional and named arguments can be combined freely. Below, a small `cp`-like tool
@@ -337,6 +404,16 @@ int main(int argc, char** argv)
 ```
 >>> mycp a.txt b.txt -f
 copy a.txt -> b.txt (force)
+```
+
+**C++20 keyword style** (same behaviour):
+
+```C++
+parser.AddArgument(argparse::CreatePositionalArgument({.name = "source", .help = "File to copy from"}));
+parser.AddArgument(argparse::CreatePositionalArgument({.name = "dest", .help = "File to copy to"}));
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "f", .longName = "force",
+    .nargs = 0, .required = false, .help = "Overwrite destination if it exists"}));
 ```
 
 ## Error handling patterns
@@ -397,6 +474,15 @@ named arguments:
 -h,--help                Show help!
 ```
 
+**C++20 keyword style** (same behaviour):
+
+```C++
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "p", .longName = "port",
+    .nargs = 1, .type = argparse::ArgTypeCast::e_int, .required = true,
+    .help = "Port to listen on"}));
+```
+
 ## Real-world example: temperature converter
 
 Combines a typed positional (`double`), two required named arguments constrained with
@@ -447,6 +533,19 @@ int main(int argc, char** argv)
 Value 'Q' is out of choices for "to"
 ```
 
+**C++20 keyword style** (same behaviour; `SetChoices` chained as before):
+
+```C++
+parser.AddArgument(argparse::CreatePositionalArgument({
+    .name = "value", .type = argparse::ArgTypeCast::e_double, .help = "Temperature value"}));
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "f", .longName = "from", .required = true, .help = "Source unit"})
+    .SetChoices(std::vector<std::string>{"C", "F", "K"}));
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "t", .longName = "to", .required = true, .help = "Target unit"})
+    .SetChoices(std::vector<std::string>{"C", "F", "K"}));
+```
+
 ## Variable argument count, custom prefix and ignore-unknown
 
 `kAnyArgCount` accepts zero or more values (use `kFromOneToInfiniteArgCount` to demand at
@@ -490,6 +589,15 @@ int main(int argc, char** argv)
 sum = 12
 ```
 
+**C++20 keyword style** (same behaviour):
+
+```C++
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "n", .longName = "nums",
+    .nargs = argparse::kAnyArgCount, .type = argparse::ArgTypeCast::e_int,
+    .required = false, .help = "Numbers to add"}));
+```
+
 ## Using a custom namespace
 
 If the default `argparse` namespace clashes with something in your project, define
@@ -520,6 +628,16 @@ int main(int argc, char** argv)
 ```
 >>> greet --name World
 Hello, World!
+```
+
+**C++20 keyword style** (same behaviour; the spec factory lives in your renamed
+namespace too, here `cli::`):
+
+```C++
+parser.AddArgument(cli::CreateNamedArgument({
+    .shortName = "n", .longName = "name",
+    .nargs = 1, .type = cli::ArgTypeCast::e_String, .required = true,
+    .help = "Who to greet"}));
 ```
 
 ## Boolean arguments
@@ -573,6 +691,20 @@ debug = true
 switches = on off on
 ```
 
+**C++20 keyword style** (same behaviour; `SetDefault(false)` chained):
+
+```C++
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "d", .longName = "debug",
+    .nargs = 1, .type = argparse::ArgTypeCast::e_bool, .required = false,
+    .help = "Enable debug mode (true/false)"})
+    .SetDefault(false));
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "s", .longName = "switches",
+    .nargs = argparse::kFromOneToInfiniteArgCount, .type = argparse::ArgTypeCast::e_bool,
+    .required = false, .help = "A series of on/off switches"}));
+```
+
 ## Overriding the usage line with SetUsage
 
 By default the usage line is generated from your arguments. `SetUsage(...)`
@@ -623,6 +755,20 @@ named arguments:
 -p,--port                Port to listen on Type: INT. Args count: 1
 -H,--host                Interface to bind Type: STRING. Args count: 1
 -h,--help                Show help!
+```
+
+**C++20 keyword style** (same behaviour; `SetDefault` chained):
+
+```C++
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "p", .longName = "port",
+    .nargs = 1, .type = argparse::ArgTypeCast::e_int, .required = true,
+    .help = "Port to listen on"}));
+parser.AddArgument(argparse::CreateNamedArgument({
+    .shortName = "H", .longName = "host",
+    .nargs = 1, .type = argparse::ArgTypeCast::e_String, .required = false,
+    .help = "Interface to bind"})
+    .SetDefault(std::string("0.0.0.0")));
 ```
 
 > **Tip:** put positional arguments *before* named ones on the command line.

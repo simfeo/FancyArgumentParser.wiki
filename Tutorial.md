@@ -40,6 +40,37 @@ parser.AddArgument(argparse::CreateNamedArgument()
     .SetHelp("some_boring_long_name description with some important information for user.")
     .SetRequired(false));
 ```
+
+There are three interchangeable ways to describe an argument — pick whichever
+reads best for you:
+
+1. **Fluent setters** (shown above): `CreateNamedArgument().SetLongName(...).SetType(...)`.
+2. **Positional factory arguments**: `CreateNamedArgument("n", "numbers", nargs, type, required, help)`.
+3. **Keyword style (C++20)**: pass an aggregate spec with designated
+   initializers — reads like Python's `add_argument(type=..., required=...)`.
+   You name only the fields you need; the rest take their defaults:
+
+```C++
+// Same two arguments as above, C++20 keyword style
+parser.AddArgument(argparse::CreateNamedArgument({
+    .longName = "numbers",
+    .nargs    = argparse::kFromOneToInfiniteArgCount,
+    .type     = argparse::ArgTypeCast::e_int}));
+parser.AddArgument(argparse::CreateNamedArgument({
+    .longName = "some_boring_long_name",
+    .nargs    = argparse::kFromOneToInfiniteArgCount,
+    .type     = argparse::ArgTypeCast::e_int,
+    .required = false,
+    .help     = "some_boring_long_name description with some important information for user."}));
+```
+
+The spec structs are `NamedArgSpec` (fields: `shortName, longName, nargs, type,
+required, help`) and `PositionalArgSpec` (`name, nargs, type, required, help`).
+Options not covered by the struct — `SetChoices`, `SetDefault` — are chained on
+the returned argument, e.g. `CreateNamedArgument({...}).SetDefault(1)`.
+Designated initializers require C++20; the same structs also work with plain
+aggregate initialization in earlier standards.
+
 When you've putted all desired arguments, you can pass command line arguments to parser. As result you'll get instance of **argparse::ArgumentsObject**. The instance can indicate error's if parsing failed. Or you can access to parsed arguments if parsing was successful.
 
 ```C++
