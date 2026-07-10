@@ -1,21 +1,20 @@
 Welcome to the Fancy Argument Parser wiki!
 
-This is open source single header library for parsing c++ command line arguments.
-This library distributed under MIT license.
-This library uses ideology of python argparse library.
+This is an open-source, single-header library for parsing C++ command-line arguments.
+The library is distributed under the MIT license.
+It follows the philosophy of Python's argparse library.
 
 Features of this library:
 * simple to add to your project
-* pretty auto-generated help
+* pretty, auto-generated help
 * simple to use
-* can be used in any type of projects both commercial and open source without any restrictions
+* can be used in any kind of project, both commercial and open source, without restrictions
 
-This library supports c++11 and later.
+The library supports C++11 and later.
 
-If you new to argument parser <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Tutorial">use tutorial</a>
+If you're new to argument parsers, start with the <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Tutorial">tutorial</a>.
 
 
-Zip archive with <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Documentation.zip">classes references</a>. Unzip this file and go to Documentation/html/index.html.
+A zip archive with the <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Documentation.zip">class reference</a> is available. Unzip it and open Documentation/html/index.html.
 
 ©simfeo
-

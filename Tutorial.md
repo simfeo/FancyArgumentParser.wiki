@@ -1,34 +1,34 @@
-# Step 1: get library
+# Step 1: get the library
 
-First of all clone repository to your local disk.
+First, clone the repository to your local disk.
 
-You can get library via git way:
-* open terminal
-* navigate to desired location with **cd** command
-* then use "**git clone https://github.com/simfeo/FancyArgumentParser.git**"
+You can get the library via git:
+* open a terminal
+* navigate to the desired location with the **cd** command
+* then run "**git clone https://github.com/simfeo/FancyArgumentParser.git**"
 
-Alternatively you can download zip line with source code by <a href="https://github.com/simfeo/FancyArgumentParser/archive/refs/heads/main.zip">this link</a>. Unpack zip file to desired location.
+Alternatively, you can download a zip archive of the source code from <a href="https://github.com/simfeo/FancyArgumentParser/archive/refs/heads/main.zip">this link</a>. Unpack the zip file to the desired location.
 
-If you putted library under your projects root "argparse.h" file of library will be visible for search. Otherwise don't forget to add library location to "includes search paths" according to you build system rules.
+If you put the library under your project's root, the "argparse.h" file will be found automatically. Otherwise, don't forget to add the library's location to your build system's include search paths.
 
-After that you can finally use library.
+After that, you can finally use the library.
 
 
-# Step 2 : checking library is visible for your project
+# Step 2: check the library is visible to your project
 
-First of all add library to your cpp source file. It should look something like
+First, include the library in your C++ source file. It should look something like:
 
-`#include "ArgParse/argparse.h"` or `#include <argparse.h>` depending to where you put file and where build system searches includes.
+`#include "ArgParse/argparse.h"` or `#include <argparse.h>`, depending on where you put the file and where your build system searches for includes.
 
-If build succeed after that then you can go to next step. If not then you should fix errors related with includes.
+If the build succeeds, you can move on to the next step. If not, fix the include-related errors.
 
 # Step 3: using the library
 
-First of all you should create instance of argument parser object:
+First, create an instance of the argument parser:
 ```C++
 auto parser = argparse::ArgumentParser("Program name").SetDescription("Description of program");
 ```
-After that you can add some arguments though `AddArgument` and `argparse::CreateNamedArgument()` or `argparse::CreatePositionalArgument`. For example:
+After that, you can add arguments through `AddArgument` with `argparse::CreateNamedArgument()` or `argparse::CreatePositionalArgument()`. For example:
 ```C++
 // required argument of type int with name "numbers" and 1 or more arguments count
 parser.AddArgument(argparse::CreateNamedArgument().SetLongName("numbers").SetAnyNumberOfArgumentsButAtLeastOne().SetType(argparse::ArgTypeCast::e_int));
@@ -71,20 +71,20 @@ the returned argument, e.g. `CreateNamedArgument({...}).SetDefault(1)`.
 Designated initializers require C++20; the same structs also work with plain
 aggregate initialization in earlier standards.
 
-When you've putted all desired arguments, you can pass command line arguments to parser. As result you'll get instance of **argparse::ArgumentsObject**. The instance can indicate error's if parsing failed. Or you can access to parsed arguments if parsing was successful.
+Once you've added all the arguments you need, pass the command-line arguments to the parser. You'll get an instance of **argparse::ArgumentsObject**. It reports an error if parsing failed, or lets you access the parsed arguments if parsing succeeded.
 
 ```C++
 // pass argc and argv to parser
 auto obj = parser.ParseArgs(argc, argv);
-// check is prsing was successful
+// check whether parsing succeeded
 if (obj.IsArgValid())
 {
-    // retrieving argument with name "numbers" 
+    // retrieve the argument named "numbers"
     auto arg = obj.GetArg("numbers");
-    // checking is argument exist is redundant here, cause argument is required
+    // checking whether the argument exists is redundant here, since it is required
     if (arg.GetArgumentExists())
     {
-        // iterating though input
+        // iterate through the input
         for (auto& el : arg.GetAsVecInt())
         {
             std::cout << el << std::endl;
@@ -93,12 +93,12 @@ if (obj.IsArgValid())
 }
 else
 {
-    // 80 is length of you terminal
+    // 80 is the width of your terminal
     std::string help = parser.GetHelp(80);
     std::cout << help << std::endl;
 }
 ```
-This example will print following help in console in case if parsing was failed:
+If parsing fails, this example prints the following help to the console:
 ```
 Program name -n,--numbers [n ...] [-s,--some_boring_long_name [s ...] ] -h,--help
 Description of program
@@ -114,6 +114,6 @@ optional arguments:
 
 # Notes:
 
-**argparse::ArgumentParser::AddArgument** function can throw error which indicates wrong formed argument. You don't need to use try/catch block here. Just run the program and edit mistakes using exceptions string tips.
+The **argparse::ArgumentParser::AddArgument** function can throw an error that indicates a malformed argument. You don't need a try/catch block here — just run the program and fix the mistakes using the hints in the exception message.
 
-For more details please use <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Classes-description">Classes overview</a>, <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Examples">examples</a> and <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Documentation.zip">Doxygen documentation</a>
+For more details please see the <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Classes-description">Classes overview</a>, <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Examples">examples</a>, and <a href="https://github.com/simfeo/FancyArgumentParser/wiki/Documentation.zip">Doxygen documentation</a>.
