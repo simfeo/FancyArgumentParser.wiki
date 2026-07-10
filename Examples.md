@@ -629,3 +629,51 @@ named arguments:
 > The parser collects positionals first, so `mytool FILE --flag` works while
 > `mytool --flag FILE` may misassign `FILE`.
 
+## C++20: processing parsed values with ranges
+
+The library compiles cleanly under C++11, C++14, C++17, C++20 and C++23. The
+value getters (`GetAsVecInt()` and friends) return by value, so they compose
+directly with C++20 range views — no dangling, no manual copies.
+
+```C++
+// Build with C++20:  c++ -std=c++20 -I<path> stats.cpp
+#include <iostream>
+#include <ranges>
+#include <vector>
+#include "ArgParse/argparse.h"
+
+int main(int argc, char** argv)
+{
+    auto parser = argparse::ArgumentParser("stats").SetDescription("C++20 ranges over parsed values");
+
+    parser.AddArgument(argparse::CreateNamedArgument("n", "nums",
+        argparse::kFromOneToInfiniteArgCount, argparse::ArgTypeCast::e_int, true)
+        .SetHelp("Integers to process"));
+
+    auto obj = parser.ParseArgs(argc, argv);
+    if (!obj.IsArgValid())
+    {
+        std::cout << obj.GetErrorString() << "\n" << parser.GetHelp(80) << std::endl;
+        return 1;
+    }
+
+    auto nums = obj.GetArg("nums").GetAsVecInt();
+
+    // Keep even numbers and square them, lazily, via C++20 views.
+    auto evenSquares = nums
+        | std::views::filter([](int x) { return x % 2 == 0; })
+        | std::views::transform([](int x) { return x * x; });
+
+    std::cout << "even squares:";
+    for (int v : evenSquares)
+        std::cout << ' ' << v;
+    std::cout << std::endl;
+    return 0;
+}
+```
+
+```
+>>> stats --nums 1 2 3 4 5 6
+even squares: 4 16 36
+```
+
