@@ -8,11 +8,11 @@ int main(int argc, char** argv)
     auto parser = argparse::ArgumentParser("Program name").SetDescription("Description of program");
     parser.AddArgument(argparse::CreateNamedArgument()
         .SetLongName("numbers")
-        .SetAnyNumberOfArgumentsButAtleastOne()
+        .SetAnyNumberOfArgumentsButAtLeastOne()
         .SetType(argparse::ArgTypeCast::e_int));
     parser.AddArgument(argparse::CreateNamedArgument()
         .SetLongName("some_boring_long_name")
-        .SetAnyNumberOfArgumentsButAtleastOne()
+        .SetAnyNumberOfArgumentsButAtLeastOne()
         .SetType(argparse::ArgTypeCast::e_int)
         .SetHelp("some_boring_long_name description with some important information for user.")
         .SetRequired(false));
@@ -67,10 +67,10 @@ int main(int argc, char** argv)
 {
     auto parser = argparse::ArgumentParser(__FILE__).SetDescription("Description of program");
 
-    parser.AddArgument(argparse::CreateNamedArgument("n", "numbers", argparse::kFromOneToInfinteArgCount,
+    parser.AddArgument(argparse::CreateNamedArgument("n", "numbers", argparse::kFromOneToInfiniteArgCount,
         argparse::ArgTypeCast::e_int, false, 
         "some numbers description with some important information for user."));
-    parser.AddArgument(argparse::CreateNamedArgument("s", "some_boring_long_name", argparse::kFromOneToInfinteArgCount,
+    parser.AddArgument(argparse::CreateNamedArgument("s", "some_boring_long_name", argparse::kFromOneToInfiniteArgCount,
         argparse::ArgTypeCast::e_int, false, 
         "some_boring_long_name description with some important information for user."));
     auto obj = parser.ParseArgs(argc, argv);
@@ -387,7 +387,7 @@ int main(int argc, char** argv)
 listening on port 8080
 
 >>> app
-error: Required argument with name "port" doesn't exists
+error: Required argument with name "port" does not exist
 
 app -p,--port [p] [-h,--help]
 
@@ -449,8 +449,8 @@ Value 'Q' is out of choices for "to"
 
 ## Variable argument count, custom prefix and ignore-unknown
 
-`kAnyArgCount` accepts zero or more values (use `kFromOneToInfinteArgCount` to demand at
-least one). `SetPrefixChars('+')` changes the option prefix, and `SetIgnoreUknownArgs(true)`
+`kAnyArgCount` accepts zero or more values (use `kFromOneToInfiniteArgCount` to demand at
+least one). `SetPrefixChars('+')` changes the option prefix, and `SetIgnoreUnknownArgs(true)`
 lets the parser skip options it doesn't recognise instead of failing.
 
 ```C++
@@ -462,7 +462,7 @@ int main(int argc, char** argv)
     auto parser = argparse::ArgumentParser("sum")
         .SetDescription("Sum any amount of numbers")
         .SetPrefixChars('+')
-        .SetIgnoreUknownArgs(true);
+        .SetIgnoreUnknownArgs(true);
 
     parser.AddArgument(argparse::CreateNamedArgument("n", "nums", argparse::kAnyArgCount,
         argparse::ArgTypeCast::e_int, false).SetHelp("Numbers to add"));
@@ -614,7 +614,7 @@ int main(int argc, char** argv)
 listening on 0.0.0.0:8080
 
 >>> serve
-Required argument with name "port" doesn't exists
+Required argument with name "port" does not exist
 serve --port PORT [--host HOST]
 Start a web server
 

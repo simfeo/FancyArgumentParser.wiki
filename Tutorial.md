@@ -31,11 +31,11 @@ auto parser = argparse::ArgumentParser("Program name").SetDescription("Descripti
 After that you can add some arguments though `AddArgument` and `argparse::CreateNamedArgument()` or `argparse::CreatePositionalArgument`. For example:
 ```C++
 // required argument of type int with name "numbers" and 1 or more arguments count
-parser.AddArgument(argparse::CreateNamedArgument().SetLongName("numbers").SetAnyNumberOfArgumentsButAtleastOne().SetType(argparse::ArgTypeCast::e_int));
+parser.AddArgument(argparse::CreateNamedArgument().SetLongName("numbers").SetAnyNumberOfArgumentsButAtLeastOne().SetType(argparse::ArgTypeCast::e_int));
 // non required argument of type int with name "some_boring_long_name" and 1 or more arguments count and custom help
 parser.AddArgument(argparse::CreateNamedArgument()
     .SetLongName("some_boring_long_name")
-    .SetAnyNumberOfArgumentsButAtleastOne()
+    .SetAnyNumberOfArgumentsButAtLeastOne()
     .SetType(argparse::ArgTypeCast::e_int)
     .SetHelp("some_boring_long_name description with some important information for user.")
     .SetRequired(false));
