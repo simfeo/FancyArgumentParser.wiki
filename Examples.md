@@ -521,3 +521,111 @@ int main(int argc, char** argv)
 >>> greet --name World
 Hello, World!
 ```
+
+## Boolean arguments
+
+Use `ArgTypeCast::e_bool` for arguments whose value is a boolean. The accepted
+spellings are `true`/`True`/`TRUE` and `false`/`False`/`FALSE`. (If you want a
+valueless on/off switch rather than a typed value, use `SetArgumentIsFlag()` —
+see *Flags and default values* above.)
+
+```C++
+#include <iostream>
+#include "ArgParse/argparse.h"
+
+int main(int argc, char** argv)
+{
+    auto parser = argparse::ArgumentParser("feature").SetDescription("Bool-typed arguments");
+
+    parser.AddArgument(argparse::CreateNamedArgument("d", "debug", 1,
+        argparse::ArgTypeCast::e_bool, false).SetDefault(false)
+        .SetHelp("Enable debug mode (true/false)"));
+
+    // A bool argument can also take several values.
+    parser.AddArgument(argparse::CreateNamedArgument("s", "switches",
+        argparse::kFromOneToInfiniteArgCount, argparse::ArgTypeCast::e_bool, false)
+        .SetHelp("A series of on/off switches"));
+
+    auto obj = parser.ParseArgs(argc, argv);
+    if (!obj.IsArgValid())
+    {
+        std::cout << obj.GetErrorString() << "\n" << parser.GetHelp(80) << std::endl;
+        return 1;
+    }
+
+    std::cout << "debug = " << (obj.GetArg("debug").GetAsBool() ? "true" : "false") << "\n";
+
+    auto sw = obj.GetArg("switches");
+    if (sw.GetArgumentExists())
+    {
+        std::cout << "switches =";
+        for (bool b : sw.GetAsVecBool())
+            std::cout << ' ' << (b ? "on" : "off");
+        std::cout << std::endl;
+    }
+    return 0;
+}
+```
+
+```
+>>> feature --debug true --switches true false TRUE
+debug = true
+switches = on off on
+```
+
+## Overriding the usage line with SetUsage
+
+By default the usage line is generated from your arguments. `SetUsage(...)`
+replaces just that first line with your own wording; the positional/named
+argument listings below it are still generated for you.
+
+```C++
+#include <iostream>
+#include "ArgParse/argparse.h"
+
+int main(int argc, char** argv)
+{
+    auto parser = argparse::ArgumentParser("serve").SetDescription("Start a web server");
+
+    parser.SetUsage("serve --port PORT [--host HOST]");
+
+    parser.AddArgument(argparse::CreateNamedArgument("p", "port", 1,
+        argparse::ArgTypeCast::e_int, true).SetHelp("Port to listen on"));
+    parser.AddArgument(argparse::CreateNamedArgument("H", "host", 1,
+        argparse::ArgTypeCast::e_String, false).SetDefault(std::string("0.0.0.0"))
+        .SetHelp("Interface to bind"));
+
+    auto obj = parser.ParseArgs(argc, argv);
+    if (!obj.IsArgValid())
+    {
+        std::cout << obj.GetErrorString() << "\n" << parser.GetHelp(80) << std::endl;
+        return 1;
+    }
+
+    auto host = obj.GetArg("host");
+    std::cout << "listening on " << host.GetAsString()
+              << ":" << obj.GetArg("port").GetAsInt() << std::endl;
+    return 0;
+}
+```
+
+```
+>>> serve --port 8080
+listening on 0.0.0.0:8080
+
+>>> serve
+Required argument with name "port" doesn't exists
+serve --port PORT [--host HOST]
+Start a web server
+
+named arguments:
+
+-p,--port                Port to listen on Type: INT. Args count: 1
+-H,--host                Interface to bind Type: STRING. Args count: 1
+-h,--help                Show help!
+```
+
+> **Tip:** put positional arguments *before* named ones on the command line.
+> The parser collects positionals first, so `mytool FILE --flag` works while
+> `mytool --flag FILE` may misassign `FILE`.
+
