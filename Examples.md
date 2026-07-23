@@ -881,3 +881,68 @@ Hello, World!
 > for `NamedArgSpec`). Fields you omit take their defaults. The same structs also
 > work with ordinary aggregate initialization in C++11/14/17.
 
+## Variable binding
+
+Instead of reading each value back with `GetArg(name).GetAsX()`, you can bind an
+argument to one of your variables with `BindTo(&var)`. After a successful parse
+the value lands there automatically. `BindTo` also sets the argument's type to
+match the variable, so no `SetType` call is needed. Available from **C++11**.
+
+```C++
+#include <iostream>
+#include <string>
+#include <vector>
+#include "ArgParse/argparse.h"
+
+int main(int argc, char** argv)
+{
+    // Bound variables. Initial values act as defaults for optional arguments.
+    std::string host = "localhost";
+    int         port = 8080;
+    bool        verbose = false;
+    std::vector<int> workers;
+
+    auto parser = argparse::ArgumentParser("serve").SetDescription("Start a server");
+
+    parser.AddArgument(argparse::CreateNamedArgument("H", "host", 1)
+        .SetRequired(false).SetHelp("Bind address").BindTo(&host));
+    parser.AddArgument(argparse::CreateNamedArgument("p", "port", 1)
+        .SetRequired(false).SetHelp("Port to listen on").BindTo(&port));
+    parser.AddArgument(argparse::CreateNamedArgument("v", "verbose", 1)
+        .SetRequired(false).SetHelp("Verbose logging").BindTo(&verbose));
+    parser.AddArgument(argparse::CreateNamedArgument("w", "workers")
+        .SetRequired(false).SetAnyNumberOfArgumentsButAtLeastOne()
+        .SetHelp("Worker ids").BindTo(&workers));
+
+    auto obj = parser.ParseArgs(argc, argv);
+    if (!obj.IsArgValid())
+    {
+        std::cout << obj.GetErrorString() << "\n" << parser.GetHelp(80) << std::endl;
+        return 1;
+    }
+
+    // No GetArg(...).GetAsX() anywhere — the variables are already populated.
+    std::cout << "host=" << host << " port=" << port
+              << " verbose=" << std::boolalpha << verbose << "\n";
+    std::cout << "workers (" << workers.size() << "):";
+    for (int id : workers) std::cout << " " << id;
+    std::cout << "\n";
+    return 0;
+}
+```
+
+```
+>>> serve --host 0.0.0.0 --port 9090 --verbose true --workers 1 2 3
+host=0.0.0.0 port=9090 verbose=true
+workers (3): 1 2 3
+
+>>> serve
+host=localhost port=8080 verbose=false
+workers (0):
+```
+
+> **Note:** the bound variable must outlive the `ParseArgs` call. If an optional
+> argument is absent (and has no default), its bound variable is left untouched —
+> so its initializer acts as the default, as with `port`/`host` in the second run
+> above. Bindings are applied only on a successful parse.
+

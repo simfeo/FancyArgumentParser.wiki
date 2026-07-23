@@ -19,6 +19,7 @@ A typical program: build an `ArgumentParser`, add `Argument`s to it, call
 - [class ArgumentParser](#class-argumentparser)
 - [class ArgumentsObject](#class-argumentsobject)
 - [class ArgumentParsed](#class-argumentparsed)
+- [Variable binding](#variable-binding)
 - [Configuration macro](#configuration-macro)
 - [Behaviour notes](#behaviour-notes)
 
@@ -129,6 +130,8 @@ not by constructing it directly.
 | `Argument& SetChoices(const std::vector<long long>&)` | Choices for `e_longlong`. |
 | `Argument& SetChoices(const std::vector<double>&)` | Choices for `e_double`. |
 | `Argument& SetDefault(...)` | Value used when the argument is omitted. Overloads for `bool`, `int`, `long long`, `double`, `std::string`, and `std::vector` of each. |
+| `Argument& BindTo(T* target)` | Write the parsed value straight into `*target` after a successful parse, so you don't need `GetArg(name).GetAsX()`. Overloads for `bool`, `int`, `long long`, `double`, `std::string`, and `std::vector` of each. **Sets the argument's type to match** the bound variable (no `SetType` needed). `*target` must outlive `ParseArgs`. See [Variable binding](#variable-binding). |
+| `bool HasBinding() const` | Whether a variable is bound to this argument (see `BindTo`). |
 
 ## class ArgumentParser
 
@@ -204,6 +207,41 @@ default.
 #include "ArgParse/argparse.h"
 // now use cli::ArgumentParser, cli::CreateNamedArgument, ...
 ```
+
+## Variable binding
+
+`Argument::BindTo(&var)` connects an argument to one of your own variables.
+After a successful `ParseArgs`, the parsed value is written directly into it, so
+you can skip the `GetArg(name).GetAsX()` step entirely.
+
+```cpp
+int         count = 1;          // initial value doubles as the default
+std::string name;
+std::vector<int> ids;
+
+parser.AddArgument(argparse::CreateNamedArgument("c", "count", 1).BindTo(&count));
+parser.AddArgument(argparse::CreateNamedArgument("n", "name",  1).BindTo(&name));
+parser.AddArgument(argparse::CreateNamedArgument("i", "ids")
+    .SetAnyNumberOfArgumentsButAtLeastOne().BindTo(&ids));
+
+auto obj = parser.ParseArgs(argc, argv);
+// on success, count / name / ids are already populated
+```
+
+- **Every supported type** works: `bool`, `int`, `long long`, `double`,
+  `std::string`, and their `std::vector<>` variants. Available from **C++11**.
+- **Type is inferred** from the bound variable — `BindTo` sets the argument's
+  type, so no separate `SetType` call is needed (and you shouldn't add one that
+  contradicts it).
+- **Lifetime:** the bound variable must outlive the `ParseArgs` call.
+- **Absent optionals are left untouched** — if an optional argument is missing
+  and has no default, its bound variable keeps its current value, so its
+  initializer acts as the default.
+- **Applied only on success** — a failed parse (`IsArgValid() == false`) never
+  writes through bindings.
+
+See [Variable binding](https://github.com/simfeo/FancyArgumentParser/wiki/Examples#variable-binding)
+in Examples for a full program.
 
 ## Behaviour notes
 
