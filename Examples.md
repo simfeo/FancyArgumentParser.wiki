@@ -333,8 +333,8 @@ error: mode must be 'fast' or 'safe'
 ```
 
 Built-in validators: `SetRange` (int / long long / double, as `(lo, hi)` or
-`(max)`), `SetPositive`, `SetNonNegative`, and the filesystem checks
-`SetExistingFile`, `SetExistingDirectory`, `SetExistingPath`,
+`(max)`), `SetPositive`, `SetNonNegative`, `SetPattern` (regex), and the
+filesystem checks `SetExistingFile`, `SetExistingDirectory`, `SetExistingPath`,
 `SetNonexistentPath` (available when `<filesystem>` is, i.e. C++17+).
 
 A predicate and its message can also be passed straight to the factory or a spec:

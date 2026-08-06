@@ -150,8 +150,11 @@ parser.AddArgument(argparse::CreateNamedArgument({
     .type     = argparse::ArgTypeCast::e_int}));
 ```
 
-> `SetChoices` is **not** a spec field — chain it on the returned argument. The
-> `validator` / `validator_message` fields, however, *are* spec fields.
+> The spec structs cover name(s), `nargs`, `type`, `required`, `help` and
+> `validator` / `validator_message`. Everything else — `SetChoices`,
+> `SetDefault`, `BindTo`, and the convenience validators (`SetRange`,
+> `SetPattern`, `SetExistingFile`, …) — is **not** a spec field; chain it on the
+> returned argument.
 
 ## class Argument
 
@@ -191,6 +194,7 @@ setters return `Argument&` and can be chained.
 | Method | Description |
 |--------|-------------|
 | `Argument& SetValidator(std::function<bool(const std::string&)> predicate, const std::string& message = "")` | Custom rule: `predicate` returns `true` for an accepted value token. `message` is the error text (a default is generated when empty). |
+| `Argument& SetPattern(const std::string& pattern, const std::string& message = "")` | Value must match the regular expression `pattern` (`std::regex_match`). |
 | `Argument& SetRange(int lo, int hi)` | Restrict to `[lo, hi]`; also sets the type to `e_int`. |
 | `Argument& SetRange(long long lo, long long hi)` | As above for `e_longlong`. |
 | `Argument& SetRange(double lo, double hi)` | As above for `e_double`. |
