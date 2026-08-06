@@ -118,6 +118,11 @@ struct NamedArgSpec {
     std::string help      = "";
     std::function<bool(const std::string&)> validator = nullptr;
     std::string validator_message = "";
+    std::vector<std::string> choices = {};   // allowed values, parsed to `type`
+    std::string pattern = "";                // regex the value must match
+#if C++17                                    // <any> requires C++17
+    std::any    default_value{};             // typed default; must match `type`
+#endif
 };
 
 struct PositionalArgSpec {
@@ -128,6 +133,11 @@ struct PositionalArgSpec {
     std::string help      = "";
     std::function<bool(const std::string&)> validator = nullptr;
     std::string validator_message = "";
+    std::vector<std::string> choices = {};
+    std::string pattern = "";
+#if C++17
+    std::any    default_value{};
+#endif
 };
 
 // Parser-level options, for ArgumentParser(const ParserSpec&)
@@ -150,11 +160,20 @@ parser.AddArgument(argparse::CreateNamedArgument({
     .type     = argparse::ArgTypeCast::e_int}));
 ```
 
-> The spec structs cover name(s), `nargs`, `type`, `required`, `help` and
-> `validator` / `validator_message`. Everything else — `SetChoices`,
-> `SetDefault`, `BindTo`, and the convenience validators (`SetRange`,
-> `SetPattern`, `SetExistingFile`, …) — is **not** a spec field; chain it on the
-> returned argument.
+> The spec structs cover name(s), `nargs`, `type`, `required`, `help`,
+> `validator` / `validator_message`, `choices`, `pattern`, and — from C++17 —
+> `default_value`.
+>
+> - `choices` is a `std::vector<std::string>`; the values are parsed to `type`
+>   (so an `e_int` argument takes `{"80","443"}`). Not supported for `e_bool`.
+> - `default_value` is a `std::any` that must hold a value matching `type`; a
+>   string literal is fine (stored as `const char*`). A mismatch throws at
+>   construction. In C++11/14 the field is absent — chain `.SetDefault(...)`.
+>
+> The only things without a spec field are `BindTo` and the convenience numeric
+> validators (`SetRange`, `SetPositive`, `SetNonNegative`, `SetExisting*`) —
+> express those with `pattern`/`validator`, or chain them on the returned
+> argument.
 
 ## class Argument
 

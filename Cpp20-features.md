@@ -122,8 +122,19 @@ The full field list, in declaration order:
 
 | Struct | Fields |
 |---|---|
-| `NamedArgSpec` | `shortName, longName, nargs, type, required, help, validator, validator_message` |
-| `PositionalArgSpec` | `name, nargs, type, required, help, validator, validator_message` |
+| `NamedArgSpec` | `shortName, longName, nargs, type, required, help, validator, validator_message, choices, pattern, default_value` |
+| `PositionalArgSpec` | `name, nargs, type, required, help, validator, validator_message, choices, pattern, default_value` |
+
+`choices` (a `std::vector<std::string>`, parsed to `type`), `pattern` (a regex),
+and `default_value` (a `std::any`, C++17+) let you set those inline instead of
+chaining `SetChoices` / `SetPattern` / `SetDefault`:
+
+```cpp
+parser.AddArgument(argparse::CreateNamedArgument({
+    .longName = "port", .type = argparse::ArgTypeCast::e_int, .required = false,
+    .choices = {"80", "443", "8080"},
+    .default_value = 8080}));
+```
 
 The `validator` / `validator_message` fields let you attach a validator inline
 (see *Choices and validators* on the Examples page):
